@@ -291,7 +291,7 @@ int main(int argc, char **argv)
 				case 'c': cmdsw_c = 1; break;// c - csv position lines between csv data lines
 				case '#': cmdsw_b = 1; // # - skip listing lines with missing CAN ids
 					if (*(pv+j+1) == '#')
-					{ // Here -##
+					{ // Here -#
 						cmdsw_bb = 1; // Skip reminder of missing layout CAN msgs
 					}
 					break;
@@ -310,9 +310,9 @@ int main(int argc, char **argv)
 		printf("\nMore arguments than input files allowed: argc = %d, command sw ct = %d, file ct allowed = %d\n",argc, argflag, FILECTSZ);
 		return -1;
 	}
-//printf("cmdsw: t %i  x %i  c %i #%i\n",cmdsw_t,cmdsw_x,cmdsw_c,cmdsw_b);	
+//printf("cmdsw: t %i  x %i  c %i #%i #%i\n",cmdsw_t,cmdsw_x,cmdsw_c,cmdsw_b,cmdsw_bb);	
 //printf("argc: %i\n",argc);
-
+//return 0;
 	/* =============== Read input specification files ================================================ */
 	int ii;
 	for (ii = 1; ii < argc; ii++)
@@ -428,9 +428,11 @@ n += 1;
 		printf("\n#CAN payload layout in INPUT FILE order: %i %i \n",csvselectsz,mm);
 		for (i = 0; i < canfldlayoutsz; i++)
 		{
+//if (canfldlayout[i].id == 0x32000000)
+{
 			printf("%3i 0x%08X\n",i,canfldlayout[i].id);
 			for (j = 0; j < MAXNUMFIELDS; j++)
-			{
+			{			
 				printf("\t%3i %3i %3i %3i %f %f",
 						(j+1), 
 						canfldlayout[i].canfield[j].linenum,
@@ -442,6 +444,8 @@ n += 1;
 			}	
 		}
 	}
+//return 0;
+}
 	
 	/* Save this time CAN id jic sorting moves it away from [0]. */
 	canidtimetick = canfldlayout[0].id;
@@ -777,9 +781,9 @@ struct CANFIELD
 	unsigned int fldnum;  // Payload field number
 	unsigned int paytype; // Payload type number
 	double offset;        // Offset
-   double scale;         // Scale
+  double scale;         // Scale
 	double lgr;           // Last Good Reading
-   char c[NAMESZ];       // Description field
+  char c[NAMESZ];       // Description field
 };
 
 For convenience, the following from PAYLOAD_TYPE_INSERT.sql--

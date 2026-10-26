@@ -352,7 +352,7 @@ void do_printmenu(void)
 	printf("e - BMS polling msgs: e<enter> for menu\n");
 	printf("E - EMCn (ELCON charging): E<enter> for menu\n");
 	printf("f - display fix: (e.g. f<enter>, or f E2600000<enter>\n");
-    printf("g - GEVCUr: command request to retrieve all readings\n");
+//    printf("g - GEVCUr: command request to retrieve all readings\n");
 	printf("h - This menu \n");
 	printf("i - LEVELWIND: display status & state\n");
 	printf("j - LEVELWIND: send command display response\n");

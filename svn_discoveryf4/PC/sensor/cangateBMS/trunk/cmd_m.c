@@ -37,6 +37,20 @@ void mcanid_init(void);
 void cmd_m_start_do_msg(struct CANRCVBUF* p);
 
 /******************************************************************************
+ * static void printhelp(void);
+ * @brief 	: Help for this command
+*******************************************************************************/
+static void printhelp(void)
+{
+	printf("m- Help. Options and CAN ID formats\n\t"
+				"m * - Output all CAN IDs with their counts. Columns are\n\t"
+				"    All_count : Count since_previous : Count of this ID\n\t"
+				"m xxx yyy zzz [etc] select multiple CAN ids.\n\t"
+				"   CAN ID formats (3, 4, 8 chars left justified or course)\n\t"
+				"   123 1234 12345678\n"
+				);
+}
+/******************************************************************************
  * static int keybrd_scan(char * p);
  * @brief 	: After 'm ' scan keyboard entry for CAN ids
  * @param	: p = pointer to line entered on keyboard +1
@@ -117,6 +131,9 @@ int cmd_m_init(char* p)
 //printf ("%s\n",p);
     switch (type)
 	{
+	case 'h':
+		printhelp();
+		return 0;
 	case ' ':
 		if (charct < 4)
 		{

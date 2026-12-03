@@ -314,7 +314,7 @@ INSERT INTO CANID VALUES ('CANID_DMOC2_CMD_REGEN', '4680001C','MMC',1,1,'I16_I16
 -- Logging data: messages sent for logging capture and analysis
 INSERT INTO CANID VALUES ('CANID_LOG_DMOCCMDSPD', 'E4000000','GENCMD',1,18,'FF_FF','GEVCUr: Control law: Desired speed: integrator');
 -- Master Controller
---INSERT INTO CANID VALUES ('CANID_MC_SYSTEM_STATE',   '50000000','MC',1,1,'U8_U8',   'MC: System state: U8 = high|low nibbles ');
+INSERT INTO CANID VALUES ('CANID_MC_SYSTEM_STATE',   '50000000','MC',1,1,'U8_U8_U8',   'MC: System states: Major,Sub,Drum');
 INSERT INTO CANID VALUES ('CANID_MC_DRUM_SELECT',    'D0800814','MC',1,2,'UNDEF','MC: Drum selection');
 INSERT INTO CANID VALUES ('CANID_MC_GUILLOTINE',     '22000004','MC',1,3,'UNDEF','MC: Fire guillotine');
 INSERT INTO CANID VALUES ('CANID_MSG_TIME_POLL',     '20000000','MC',1,4,'UNDEF','MC: Time msg/Group polling');

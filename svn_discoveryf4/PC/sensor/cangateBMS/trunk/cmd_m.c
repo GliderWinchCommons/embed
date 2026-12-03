@@ -134,6 +134,7 @@ int cmd_m_init(char* p)
 	case 'h':
 		printhelp();
 		return 0;
+		
 	case ' ':
 		if (charct < 4)
 		{

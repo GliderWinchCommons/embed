@@ -314,11 +314,11 @@ INSERT INTO CANID VALUES ('CANID_DMOC2_CMD_REGEN', '4680001C','MMC',1,1,'I16_I16
 -- Logging data: messages sent for logging capture and analysis
 INSERT INTO CANID VALUES ('CANID_LOG_DMOCCMDSPD', 'E4000000','GENCMD',1,18,'FF_FF','GEVCUr: Control law: Desired speed: integrator');
 -- Master Controller
-INSERT INTO CANID VALUES ('CANID_MC_SYSTEM_STATE',   '50000000','MC',1,1,'U8_U8_U8',   'MC: System states: Major,Sub,Drum');
+--INSERT INTO CANID VALUES ('CANID_MC_SYSTEM_STATE',   '50000000','MC',1,1,'U8_U8_U8',   'MC: System states: Major,Sub,Drum');
 INSERT INTO CANID VALUES ('CANID_MC_DRUM_SELECT',    'D0800814','MC',1,2,'UNDEF','MC: Drum selection');
 INSERT INTO CANID VALUES ('CANID_MC_GUILLOTINE',     '22000004','MC',1,3,'UNDEF','MC: Fire guillotine');
 INSERT INTO CANID VALUES ('CANID_MSG_TIME_POLL',     '20000000','MC',1,4,'UNDEF','MC: Time msg/Group polling');
-INSERT INTO CANID VALUES ('CANID_MC_STATE',          '26000000','MC',1,5,'U8_U8_U8','MC: Launch state msg');
+INSERT INTO CANID VALUES ('CANID_MC_STATE',          '26000000','MC',1,5,'U8_U8_U8','MC: Launch state msg: Major,Sub,Drum');
 INSERT INTO CANID VALUES ('CANID_MC_TORQUE',         '25800000','MC',1,6,'UNDEF','MC: Motor torque');
 INSERT INTO CANID VALUES ('CANID_MC_REQUEST_PARAM',  'D0800824','MC',1,7,'UNDEF','MC: Request parameters from HC');
 INSERT INTO CANID VALUES ('CANID_MC_RQ_LAUNCH_PARAM','27000000','MC',1,8,'UNDEF','MC: Request launch parameters');

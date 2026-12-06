@@ -191,6 +191,7 @@ void do_command_keybrd(char* p)
 		break;
 static uint8_t menu_oto_sw = 0;
 	case 'x': // 'x' cancels current command
+	case 'X': // Lower and upper case for x
 //		cmd_a_do_stop();  // Disable ascii sending if enabled
 		timer_thread_shutdown(); // Cancel timer thread if running
 		msg_sw = 'x';

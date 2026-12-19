@@ -324,6 +324,11 @@ INSERT INTO CANID VALUES ('CANID_MC_REQUEST_PARAM',  'D0800824','MC',1,7,'UNDEF'
 INSERT INTO CANID VALUES ('CANID_MC_RQ_LAUNCH_PARAM','27000000','MC',1,8,'UNDEF','MC: Request launch parameters');
 INSERT INTO CANID VALUES ('CANID_CMD_MCLR',          'FFE00004','MC',1,9,'UNDEF','MC: Master Controller Launch parameters R (MC)');
 INSERT INTO CANID VALUES ('CANID_CMD_MCLI',          'FFE00000','HC',1,1,'UNDEF','MCL: Master Controller Launch parameters I (HC)');
+
+-- CAN ERROR Monitoring
+INSERT INTO CANID VALUES ('CANID_CAN_ERR',          'A2000000','MC',1,1,'U8_U8_U16_U16_U16','System Bus: CAN errors tx/rx');
+INSERT INTO CANID VALUES ('CANID_ZZZ_TEST',         'A2200000','MC',1,1,'U8_U8_U16_U16_U16','System Bus: CAN errors tx/rx');
+
 -- Control Panel
 --INSERT INTO CANID VALUES ('CANID_CP_CTL_RMT',    '29000000','CP','UNDEF','Control Panel: Control lever remote');
 --INSERT INTO CANID VALUES ('CANID_CP_CTL_LCL',    '29200000','CP','UNDEF','Control Panel: Control lever local');

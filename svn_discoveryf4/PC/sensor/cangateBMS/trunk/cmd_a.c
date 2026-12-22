@@ -39,6 +39,8 @@ static void miscq_morse_trap(struct CANRCVBUF* p);
 void printf_hdr_status(void);
 static void miscq_status(struct CANRCVBUF* p);
 static void cp_can_msg_display(struct CANRCVBUF* p);
+static void can_error_display(struct CANRCVBUF* p);
+static void can_error_display_init(void);
 
 /* 16b codes for impossible voltage readings. */
 #define CELLVBAD   65535 // Yet to be defined
@@ -50,6 +52,7 @@ static void cp_can_msg_display(struct CANRCVBUF* p);
 -- Universal CAN msg: EMC_I = EMC sends; PC_I = PC sends; R = BMS responds; */
 #define CANID_RX_DEFAULT CANID_UNIT_BMS03 // B0A00000','UNIT_BMS03', 1,1,'U8_U8_U8_X4','BMS ADBMS1818 #01
 #define CANID_TX_DEFAULT CANID_UNI_BMS_PC_I //CANID_UNI_BMS_PC_I        // AEC00000 //BMSV1 UNIversal From PC,  Incoming msg to BMS: X4=target CANID // Default pollster
+#define CANID_ER_DEFAULT CANID_CAN_ERR // A2000000','MC',1,1,'U8_U8_U16_U16_U16','System Bus: CAN errors tx/rx
 
  #define MISCQ_HEARTBEAT   0   // reserved for heartbeat
  #define MISCQ_STATUS      1 // status
@@ -173,9 +176,11 @@ static struct CELLMSG cellmsg[NCELL];
 static struct CELLMSG temperature[3];
 static uint8_t hbseq;
 //static struct CANRCVBUF cantx;
-static uint32_t canid_rx = CANID_RX_DEFAULT;
+static uint32_t canid_rx  = CANID_RX_DEFAULT;
+static uint32_t canid_err = CANID_ER_DEFAULT;
+
 //static uint8_t  whom;  // To whom is this addressed?
-static uint8_t  reqtype; // Request type (miscq code)
+static uint8_t reqtype; // Request type (miscq code)
 static uint8_t reqcode;
 //static uint8_t  canseqnumber;
 //static uint8_t request;
@@ -395,6 +400,8 @@ static void printhelp(void)
 		"aa = Display Cell readings\n"
 		"ap = Display Control Panel CAN msg\n"
 		"aq = Display TYPE2 MISCQ response\n"
+		"ae = Display (default: GEVCUr) CANID_ERROR TX/RX error monitoring msgs\n"
+		"ar = Set new CANID for CAN error monitoring\n"
 		);
 
 	printf("Help:\nCell reading lines end with code for initiator of msg\n\t"
@@ -460,6 +467,23 @@ int cmd_a_init(char* p)
 			cmdcode = CMD_CMD_TYPE2;
 			printf("TYPE2 msg code: %d for CANIDs %08X\n",reqtype,canid_rx);
 			printheader();
+			break;
+
+		case 'r': // Set new CAN ID for CAN error monitoring
+			if (len > 11)
+			{
+				sscanf((p+2),"%x",&canid_err);
+				printf("New CANID set to %08X\n",canid_err);
+			}
+			else
+			{
+				printf("Not enough chars for setting CAN ID\n"
+					"Example: er A2000000<enter>\n");
+			}
+			return 0;
+
+		case 'e': // CANID_ERROR msgs
+			can_error_display_init(); // zero counters
 			break;
 
 		default:
@@ -566,6 +590,15 @@ void cmd_a_do_msg(struct CANRCVBUF* p)
 			cp_can_msg_display(p);
 			return;
 		}
+	}
+
+	if (cmd2 == 'e')
+	{ // Here, CAN error msgs display feature
+		if ((p->id & 0xfffffffc) == canid_err)
+		{
+			can_error_display(p);	
+		}
+		
 	}
 
 
@@ -1437,4 +1470,47 @@ static void cp_can_msg_display(struct CANRCVBUF* p)
 	float cl_pos = p->cd.us[3];
 	printf("%5d %01X %01X %04X %04X %7.2f\n",cpctr++,p->cd.uc[0],p->cd.uc[1],p->cd.us[1], p->cd.us[2],cl_pos * 0.01);
 	return;
+}
+/******************************************************************************
+ * static void can_error_display(struct CANRCVBUF* p);
+ * @brief 	: Display Control Panel CAN msg
+ ******************************************************************************/
+struct CAN_ERR_CUMS
+{
+	uint32_t tot;
+	uint32_t err;
+	uint32_t tks;
+};
+static struct CAN_ERR_CUMS cum_tx;
+static struct CAN_ERR_CUMS cum_rx;
+static struct CANRCVBUF can_err_tx_save;
+
+static void can_error_display_init(void)
+{
+	cum_tx = (struct CAN_ERR_CUMS){0};
+	cum_rx = (struct CAN_ERR_CUMS){0};
+	printf("ticks  tx-er-cum tx-tot-cum rx-er-cum rx-tot-cum  tx_err  rx_err\n");
+	return;
+}
+static void can_error_sum(struct CAN_ERR_CUMS* pcum, struct CANRCVBUF* p)
+{
+	pcum->tks += p->cd.us[1];
+	pcum->tot += p->cd.us[2];
+	pcum->err += p->cd.us[3];
+	return;
+}
+
+static void can_error_display(struct CANRCVBUF* p)
+{
+	// The tx and rx are sent consecutively as a a pair.
+	if ((p->cd.uc[0] & 0x80) != 0)
+	{ // Here, TX readings
+		can_err_tx_save = *p; // Save for pairing with rx
+		can_error_sum(&cum_tx, p); // Cumulate counts
+	}
+	else
+	{ // Here rx readings
+		can_error_sum(&cum_rx, p); // Cumulate counts
+		printf("%7d %7d %7d  %7d   %7d   %7d  %7d\n",cum_rx.tks, cum_tx.err, cum_tx.tot, cum_rx.err, cum_rx.err,can_err_tx_save.cd.us[3],p->cd.us[3] );
+	}
 }
